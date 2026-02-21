@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NLP to SQL - V3 (Advanced)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .feature-badge {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .feature-badge small {
+            display: block;
+            font-weight: normal;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #764ba2;
+        }
+        
+        .results-section {
+            margin-top: 30px;
+        }
+        
+        .info-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .info-box h4 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .info-box p {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .sql-display {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            border-left: 4px solid #667eea;
+        }
+        
+        .sql-label {
+            color: #00ff00;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .data-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .data-table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+        
+        .success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+        
+        .examples {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .examples h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        .example-item {
+            padding: 10px;
+            background: white;
+            border-left: 3px solid #667eea;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 14px;
+            border-radius: 3px;
+        }
+        
+        .example-item:hover {
+            background: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ NLP to SQL - V3 (Advanced)</h1>
+            <p>Complex queries with JOINS, aggregations, and GROUP BY</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-badge">
+                🔗 JOINS
+                <small>Multiple tables</small>
+            </div>
+            <div class="feature-badge">
+                📊 GROUP BY
+                <small>Aggregations</small>
+            </div>
+            <div class="feature-badge">
+                🔍 WHERE + ORDER
+                <small>Complex queries</small>
+            </div>
+            <div class="feature-badge">
+                📈 Aggregates
+                <small>COUNT, SUM, AVG, MAX, MIN</small>
+            </div>
+        </div>
+        
+        <div class="examples">
+            <h3>💡 Try These Advanced Examples:</h3>
+            <div class="example-grid">
+                <div class="example-item" onclick="runExample('Show me all orders')">
+                    "Show me all orders"
+                </div>
+                <div class="example-item" onclick="runExample('Total sales by city')">
+                    "Total sales by city"
+                </div>
+                <div class="example-item" onclick="runExample('How many orders from each product?')">
+                    "How many orders from each product?"
+                </div>
+                <div class="example-item" onclick="runExample('Orders over 500 dollars')">
+                    "Orders over 500 dollars"
+                </div>
+                <div class="example-item" onclick="runExample('Product sales by category')">
+                    "Product sales by category"
+                </div>
+                <div class="example-item" onclick="runExample('Show me all orders with customer names')">
+                    "Show me all orders with customer names"
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-group">
+            <input 
+                type="text" 
+                id="question"
+                placeholder="Ask your advanced question... e.g., 'Total sales by city for products over $100'"
+                onkeypress="if(event.key === 'Enter') submitQuery()"
+            >
+            <button id="submitBtn" class="btn" onclick="submitQuery()">Send</button>
+        </div>
+        
+        <div id="resultsSection" class="results-section" style="display:none;">
+            <div id="messageBox"></div>
+            
+            <div class="info-panel" id="infoPanel" style="display:none;">
+                <div class="info-box">
+                    <h4>📊 Results Info</h4>
+                    <p id="resultCount">Total: 0 rows</p>
+                </div>
+                <div class="info-box">
+                    <h4>✅ Status</h4>
+                    <p id="resultStatus">Query executed successfully</p>
+                </div>
+            </div>
+            
+            <div id="sqlBox" class="sql-display" style="display:none;">
+                <div class="sql-label">📝 Generated SQL:</div>
+                <div id="sqlCode" style="white-space: pre-wrap;"></div>
+            </div>
+            
+            <table id="resultsTable" class="data-table" style="display:none;"></table>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8000';
+        
+        function runExample(question) {
+            document.getElementById('question').value = question;
+            submitQuery();
+        }
+        
+        function submitQuery() {
+            const question = document.getElementById('question').value.trim();
+            
+            if (!question) {
+                showError('Please enter a question!');
+                return;
+            }
+            
+            showLoading();
+            
+            fetch(`${API_URL}/query`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ question: question })
+            })
+            .then(response => response.json())
+            .then(data => {
+                displayResults(data);
+            })
+            .catch(error => {
+                showError('Error: ' + error.message);
+            });
+        }
+        
+        function displayResults(data) {
+            const resultsSection = document.getElementById('resultsSection');
+            const messageBox = document.getElementById('messageBox');
+            const sqlBox = document.getElementById('sqlBox');
+            const sqlCode = document.getElementById('sqlCode');
+            const resultsTable = document.getElementById('resultsTable');
+            const infoPanel = document.getElementById('infoPanel');
+            
+            resultsSection.style.display = 'block';
+            infoPanel.style.display = 'grid';
+            
+            // Show SQL
+            sqlCode.textContent = data.sql_query;
+            sqlBox.style.display = 'block';
+            
+            // Update info
+            document.getElementById('resultCount').textContent = `Total: ${data.count} rows`;
+            document.getElementById('resultStatus').textContent = '✅ Query successful!';
+            
+            // Show success message
+            messageBox.innerHTML = `<div class="message success">✅ Query executed! Found ${data.count} results.</div>`;
+            
+            // Build table
+            if (data.results && data.results.length > 0) {
+                const headers = Object.keys(data.results[0]);
+                
+                let tableHTML = '<thead><tr>';
+                headers.forEach(header => {
+                    tableHTML += `<th>${header}</th>`;
+                });
+                tableHTML += '</tr></thead><tbody>';
+                
+                data.results.forEach(row => {
+                    tableHTML += '<tr>';
+                    headers.forEach(header => {
+                        const value = row[header];
+                        tableHTML += `<td>${value !== null ? value : 'NULL'}</td>`;
+                    });
+                    tableHTML += '</tr>';
+                });
+                
+                tableHTML += '</tbody>';
+                resultsTable.innerHTML = tableHTML;
+                resultsTable.style.display = 'table';
+            } else {
+                resultsTable.style.display = 'none';
+            }
+        }
+        
+        function showError(message) {
+            const resultsSection = document.getElementById('resultsSection');
+            const messageBox = document.getElementById('messageBox');
+            
+            resultsSection.style.display = 'block';
+            messageBox.innerHTML = `<div class="message error">❌ ${message}</div>`;
+            document.getElementById('sqlBox').style.display = 'none';
+            document.getElementById('resultsTable').style.display = 'none';
+            document.getElementById('infoPanel').style.display = 'none';
+        }
+        
+        function showLoading() {
+            const resultsSection = document.getElementById('resultsSection');
+            const messageBox = document.getElementById('messageBox');
+            
+            resultsSection.style.display = 'block';
+            messageBox.innerHTML = '<div style="text-align:center; color: #667eea; font-weight: bold;">⏳ Processing your advanced query...</div>';
+            document.getElementById('sqlBox').style.display = 'none';
+            document.getElementById('resultsTable').style.display = 'none';
+            document.getElementById('infoPanel').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
